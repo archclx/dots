@@ -3,7 +3,7 @@
 # pastes clipboard content character by character with random delays
 # press the same hotkey again to stop all running instances
 
-PIDFILE="/tmp/human-paste.pid"
+PIDFILE="${XDG_RUNTIME_DIR:?}/human-paste.pid"
 MAX_DELAY=0.08
 
 cleanup() {
@@ -24,7 +24,7 @@ if [[ -f "$PIDFILE" ]]; then
     if [[ -n "$running_pids" ]]; then
         # kill all running instances
         while IFS= read -r pid; do
-            if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+            if [[ "$pid" =~ ^[1-9][0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
                 kill "$pid" 2>/dev/null
             fi
         done <<< "$running_pids"
@@ -46,7 +46,7 @@ if [[ -z "$CLIPBOARD" ]]; then
 fi
 
 # type each character with a random delay
-printf '%s' "$CLIPBOARD" | while IFS= read -r -n1 char; do
+while IFS= read -r -n1 char; do
     if [[ -n "$char" ]]; then
         # handle special characters for wtype
         case "$char" in
@@ -58,11 +58,8 @@ printf '%s' "$CLIPBOARD" | while IFS= read -r -n1 char; do
         # handle newline
         wtype -k Return
     fi
-    
+
     # random delay between 0 and MAX_DELAY seconds
     delay=$(awk -v max="$MAX_DELAY" 'BEGIN{srand(); printf "%.3f", rand()*max}')
     sleep "$delay"
-done
-
-# press enter after finishing
-# wtype -k Return
+done < <(printf '%s' "$CLIPBOARD")

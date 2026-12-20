@@ -8,14 +8,10 @@ dir=$(rofi -dmenu -p "goto" -theme-str 'entry { placeholder: "~/path/to/dir"; }'
 
 # shortcut keywords
 case "${dir,,}" in
-    veracrypt|vera|a)
-        dir="/media/veracrypt1/" ;;
     download|downloads|dl)
         dir="$HOME/Downloads" ;;
     desktop|ds)
         dir="$HOME/Desktop" ;;
-    d:|d:/|d)
-        dir="/run/media/xo/Local Disk/" ;;
     *)
         # expand ~ to home for regular paths
         dir="${dir/#\~/$HOME}" ;;

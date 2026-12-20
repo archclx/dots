@@ -1,19 +1,9 @@
 #!/bin/sh
-down() {
-  brightnessctl set 5%-
-  brillo -u 150000 -U 2
-  brightness=$(light -g)
-  dunstify -a "BRIGHTNESS" "Decreasing to $brightness%" -h int:value:"$brightness" -i display-brightness-symbolic -r 2593 -u normal
-}
-
-up() {
-  brightnessctl set +5%
-  brillo -u 150000 -A 2
-  brightness=$(light -g)
-  dunstify -a "BRIGHTNESS" "Increasing to $brightness%" -h int:value:"$brightness" -i display-brightness-symbolic -r 2593 -u normal
-}
-
+set -e
 case "$1" in
-  up) up ;;
-  down) down ;;
+  down) brightnessctl set 5%- >/dev/null ;;
+  up)   brightnessctl set +5% >/dev/null ;;
+  *)    exit 2 ;;
 esac
+brightness=$((100 * $(brightnessctl get) / $(brightnessctl max)))
+dunstify -a BRIGHTNESS "Brightness $brightness%" -h "int:value:$brightness" -i display-brightness-symbolic -r 2593 -u normal

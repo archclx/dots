@@ -1,3 +1,4 @@
-if status is-interactive
-    # Commands to run in interactive sessions can go here
+fish_add_path "$HOME/.local/bin"
+if test -d "$HOME/.lmstudio/bin"
+    fish_add_path --append "$HOME/.lmstudio/bin"
 end

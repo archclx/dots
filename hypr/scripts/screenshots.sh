@@ -1,9 +1,23 @@
 #!/bin/bash
-# takes screenshot, saves to file, and copies to clipboard
+set -eo pipefail
+umask 077
+dir="$HOME/Pictures/Screenshots"
+mkdir -p "$dir"
+work=$(mktemp -d "${XDG_RUNTIME_DIR:?}/screenshot.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
 
-SCREENSHOT_DIR="$HOME/Pictures/Screenshots"
-mkdir -p "$SCREENSHOT_DIR"
+grimblast --freeze save area "$work/capture.png"
+[[ -s "$work/capture.png" ]] || exit 0
+swappy -f "$work/capture.png" -o "$work/edited.png"
+[[ -s "$work/edited.png" ]] || exit 0
 
-FILENAME="$SCREENSHOT_DIR/$(date +'%Y%m%d_%H%M%S').png"
-
-grim -g "$(slurp)" "$FILENAME" && wl-copy < "$FILENAME" && notify-send "Screenshot saved" "$FILENAME"
+format=$(printf 'png\nwebp\njpg\n' | rofi -dmenu -no-custom -p 'Save final as:') || format=png
+file="$dir/$(date +%Y%m%d_%H%M%S).$format"
+case "$format" in
+    png)  cp "$work/edited.png" "$file" ;;
+    webp) cwebp -q 80 "$work/edited.png" -o "$file" ;;
+    jpg)  magick "$work/edited.png" "$file" ;;
+    *)    exit 1 ;;
+esac
+wl-copy < "$file"
+notify-send "Screenshot" "Saved as $format and copied to clipboard" -i "$file"
